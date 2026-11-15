@@ -1,28 +1,28 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Copy, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { deleteMedia, listMedia, mediaUrl, uploadMedia } from '../api';
 import { useAsyncData } from '../useAsyncData';
 import { Alert, Button, PageHeader, Panel } from '../components/ui';
+import FilePicker from '../components/FilePicker';
 
 const MAX_IMAGE_SIZE = 20 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
 export default function MediaLibrary() {
   const { data, loading, error, reload } = useAsyncData(listMedia);
-  const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState('');
 
-  async function handleFiles(files: FileList | null) {
-    if (!files || files.length === 0) return;
+  async function handleFiles(files: File[]) {
+    if (files.length === 0) return;
 
     setUploading(true);
     setMessage('');
 
     try {
-      for (const file of Array.from(files).slice(0, 10)) {
+      for (const file of files.slice(0, 10)) {
         const isVideo = file.type.startsWith('video/');
         const limit = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
 
@@ -43,10 +43,6 @@ export default function MediaLibrary() {
       setMessage(serverMessage ?? (caught instanceof Error ? caught.message : 'Algún archivo no se pudo subir'));
     } finally {
       setUploading(false);
-
-      if (inputRef.current) {
-        inputRef.current.value = '';
-      }
     }
   }
 
@@ -67,21 +63,17 @@ export default function MediaLibrary() {
       <PageHeader
         icon={ImageIcon}
         title="Biblioteca"
-        description="Sube imágenes y videos, y copia su URL para usarlos en cualquier sección."
+        description="Sube imágenes y videos desde tu PC, y copia su URL para usarlos en cualquier sección."
         actions={
-          <>
-            <input
-              ref={inputRef}
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/ogg,video/quicktime"
-              className="hidden"
-              onChange={(event) => handleFiles(event.target.files)}
-            />
-            <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
-              <Upload className="h-4 w-4" /> {uploading ? 'Subiendo...' : 'Subir archivos'}
-            </Button>
-          </>
+          <FilePicker
+            accept="image/*,video/*"
+            multiple
+            disabled={uploading}
+            variant="primary"
+            onFiles={handleFiles}
+          >
+            <Upload className="h-4 w-4" /> {uploading ? 'Subiendo...' : 'Subir desde mi PC'}
+          </FilePicker>
         }
       />
 

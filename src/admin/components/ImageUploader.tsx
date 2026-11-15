@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ImagePlus, Trash2, Upload } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { uploadMedia } from '../api';
 import { Alert, Button, Field, Input } from './ui';
+import FilePicker from './FilePicker';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
@@ -13,7 +14,6 @@ interface ImageUploaderProps {
 }
 
 export default function ImageUploader({ value, onChange, label = 'Imagen' }: ImageUploaderProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
@@ -39,10 +39,6 @@ export default function ImageUploader({ value, onChange, label = 'Imagen' }: Ima
       setError(serverMessage ?? 'No se pudo subir la imagen (máx. 20 MB, JPG/PNG/WEBP/GIF/AVIF)');
     } finally {
       setUploading(false);
-
-      if (inputRef.current) {
-        inputRef.current.value = '';
-      }
     }
   }
 
@@ -57,17 +53,10 @@ export default function ImageUploader({ value, onChange, label = 'Imagen' }: Ima
       </Field>
 
       <div className="flex flex-wrap items-center gap-2">
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-          className="hidden"
-          onChange={(event) => handleFile(event.target.files?.[0])}
-        />
-        <Button type="button" variant="secondary" disabled={uploading} onClick={() => inputRef.current?.click()}>
+        <FilePicker accept="image/*" disabled={uploading} onFiles={(files) => handleFile(files[0])}>
           {uploading ? <Upload className="h-4 w-4 animate-pulse" /> : <ImagePlus className="h-4 w-4" />}
-          {uploading ? 'Subiendo...' : 'Subir imagen'}
-        </Button>
+          {uploading ? 'Subiendo...' : 'Subir imagen desde mi PC'}
+        </FilePicker>
         {value && (
           <Button type="button" variant="ghost" onClick={() => onChange('')}>
             <Trash2 className="h-4 w-4" /> Quitar

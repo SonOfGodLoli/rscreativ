@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, ImagePlus, Images, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { listMedia, mediaUrl, uploadMedia } from '../api';
 import type { MediaItem } from '../api';
 import { Alert, Button, Field, Input } from './ui';
+import FilePicker from './FilePicker';
 
 interface MultiImageUploaderProps {
   value: string[];
@@ -10,7 +11,7 @@ interface MultiImageUploaderProps {
   label?: string;
 }
 
-const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+const ACCEPT = 'image/*';
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 export default function MultiImageUploader({
@@ -18,7 +19,6 @@ export default function MultiImageUploader({
   onChange,
   label = 'Imágenes',
 }: MultiImageUploaderProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [manualUrl, setManualUrl] = useState('');
@@ -73,8 +73,8 @@ export default function MultiImageUploader({
     onChange([url, ...images.filter((item) => item !== url)]);
   }
 
-  async function handleFiles(files: FileList | null) {
-    if (!files || files.length === 0) return;
+  async function handleFiles(files: File[]) {
+    if (files.length === 0) return;
 
     setUploading(true);
     setError('');
@@ -82,7 +82,7 @@ export default function MultiImageUploader({
     let failed = 0;
     let oversize = 0;
 
-    for (const file of Array.from(files).slice(0, 10)) {
+    for (const file of files.slice(0, 10)) {
       if (file.size > MAX_FILE_SIZE) {
         oversize += 1;
         continue;
@@ -109,10 +109,6 @@ export default function MultiImageUploader({
     }
 
     setUploading(false);
-
-    if (inputRef.current) {
-      inputRef.current.value = '';
-    }
   }
 
   function addManual() {
@@ -123,26 +119,25 @@ export default function MultiImageUploader({
 
   return (
     <div className="space-y-3">
-      <Field label={label}>
+      <div>
+        <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            ref={inputRef}
-            type="file"
-            multiple
+          <FilePicker
             accept={ACCEPT}
-            className="hidden"
-            onChange={(event) => handleFiles(event.target.files)}
-          />
-          <Button type="button" variant="secondary" disabled={uploading} onClick={() => inputRef.current?.click()}>
+            multiple
+            disabled={uploading}
+            onFiles={handleFiles}
+          >
             {uploading ? <Upload className="h-4 w-4 animate-pulse" /> : <ImagePlus className="h-4 w-4" />}
-            {uploading ? 'Subiendo...' : 'Subir imágenes'}
-          </Button>
+            {uploading ? 'Subiendo...' : 'Subir imágenes desde mi PC'}
+          </FilePicker>
 
           <Button type="button" variant="ghost" onClick={() => setShowLibrary((open) => !open)}>
             <Images className="h-4 w-4" /> {showLibrary ? 'Ocultar biblioteca' : 'Ver imágenes subidas'}
           </Button>
+          <span className="text-xs text-gray-500">JPG, PNG, WEBP, GIF o AVIF · máx. 20 MB cada una</span>
         </div>
-      </Field>
+      </div>
 
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-56 flex-1">
@@ -160,8 +155,8 @@ export default function MultiImageUploader({
             />
           </Field>
         </div>
-        <Button type="button" variant="secondary" onClick={addManual}>
-          <Plus className="h-4 w-4" /> Añadir
+        <Button type="button" variant="secondary" disabled={!manualUrl.trim()} onClick={addManual}>
+          <Plus className="h-4 w-4" /> Añadir URL
         </Button>
       </div>
 
