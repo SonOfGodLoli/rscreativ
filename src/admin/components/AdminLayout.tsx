@@ -47,7 +47,7 @@ const groups: NavGroup[] = [
       { to: '/admin/portafolio', label: 'Portafolio', icon: Images },
       { to: '/admin/equipo', label: 'Equipo', icon: Users },
       { to: '/admin/clientes', label: 'Clientes', icon: Building2 },
-      { to: '/admin/imagenes', label: 'Imágenes', icon: Image },
+      { to: '/admin/imagenes', label: 'Biblioteca', icon: Image },
     ],
   },
   {
@@ -198,7 +198,7 @@ export default function AdminLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 border-b border-gray-200/80 bg-white/80 backdrop-blur">
-          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8 xl:px-10">
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10 xl:px-12">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -242,7 +242,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10 xl:px-10">
+        <main className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10 lg:py-10 xl:px-12">
           <Outlet />
         </main>
       </div>

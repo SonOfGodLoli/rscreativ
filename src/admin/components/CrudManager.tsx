@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { LayoutGrid, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import { Film, LayoutGrid, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { Alert, Button, Field, Input, PageHeader, Panel, Select, Textarea } from './ui';
 import ImageUploader from './ImageUploader';
 import MultiImageUploader from './MultiImageUploader';
+import VideoUploader from './VideoUploader';
 
 export interface CrudField {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'image' | 'images' | 'checkbox' | 'number' | 'lines' | 'select';
+  type: 'text' | 'textarea' | 'image' | 'images' | 'videos' | 'checkbox' | 'number' | 'lines' | 'select';
   options?: string[];
   required?: boolean;
   placeholder?: string;
@@ -139,6 +140,18 @@ export default function CrudManager<T extends { id: string }>({
       );
     }
 
+    if (field.type === 'videos') {
+      return (
+        <div key={field.key} className="sm:col-span-2">
+          <VideoUploader
+            label={field.label}
+            value={Array.isArray(value) ? (value as string[]) : []}
+            onChange={(urls) => set(field.key, urls)}
+          />
+        </div>
+      );
+    }
+
     return (
       <Field key={field.key} label={field.label}>
         {field.type === 'textarea' ? (
@@ -187,6 +200,7 @@ export default function CrudManager<T extends { id: string }>({
 
   const imageField = fields.find((field) => field.type === 'image');
   const imagesField = fields.find((field) => field.type === 'images');
+  const videosField = fields.find((field) => field.type === 'videos');
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -229,12 +243,15 @@ export default function CrudManager<T extends { id: string }>({
             const gallery = imagesField && Array.isArray(record[imagesField.key])
               ? (record[imagesField.key] as string[])
               : [];
+            const videos = videosField && Array.isArray(record[videosField.key])
+              ? (record[videosField.key] as string[])
+              : [];
             const image = singleImage || gallery[0] || '';
 
             return (
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  {image && (
+                  {image ? (
                     <div className="relative">
                       <img src={image} alt="" className="h-12 w-12 rounded-lg border border-gray-200 object-cover" />
                       {gallery.length > 1 && (
@@ -243,9 +260,18 @@ export default function CrudManager<T extends { id: string }>({
                         </span>
                       )}
                     </div>
-                  )}
+                  ) : videos.length > 0 ? (
+                    <span className="flex h-12 w-12 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-[#9a171c]">
+                      <Film className="h-5 w-5" />
+                    </span>
+                  ) : null}
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-gray-900">{itemTitle(item)}</p>
+                    {videos.length > 0 && (
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-500">
+                        <Film className="h-3 w-3" /> {videos.length} video{videos.length !== 1 ? 's' : ''}
+                      </p>
+                    )}
                   </div>
                 </div>
 

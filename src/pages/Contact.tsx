@@ -261,7 +261,7 @@ export default function Contact() {
       />
       {/* HEADER DE LA PAGINA */}
       <section className="pt-32 pb-16 bg-gradient-to-b from-accent to-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <motion.div
             className="text-center"
             initial={{ opacity: 0, y: 20 }}
@@ -285,7 +285,7 @@ export default function Contact() {
 
       {/* CONTENIDO PRINCIPAL */}
       <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
 
             {/* COLUMNA IZQUIERDA: FORMULARIO */}

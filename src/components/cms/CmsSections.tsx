@@ -38,7 +38,7 @@ function Section({ section }: { section: CmsSection }) {
           </>
         )}
 
-        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
+        <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-8">
           {section.eyebrow && (
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#eb9192]">{section.eyebrow}</span>
           )}
@@ -56,7 +56,7 @@ function Section({ section }: { section: CmsSection }) {
   if (section.kind === 'cta') {
     return (
       <section className="bg-[#9a171c] py-16">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           {section.eyebrow && (
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">{section.eyebrow}</span>
           )}
@@ -76,7 +76,7 @@ function Section({ section }: { section: CmsSection }) {
 
     return (
       <section className="bg-gray-50 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="mb-8 text-center">
             {section.eyebrow && (
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b24940]">{section.eyebrow}</span>
@@ -105,7 +105,7 @@ function Section({ section }: { section: CmsSection }) {
   if (section.kind === 'cards') {
     return (
       <section className="bg-white py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="mb-8 text-center">
             {section.eyebrow && (
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b24940]">{section.eyebrow}</span>
@@ -137,7 +137,7 @@ function Section({ section }: { section: CmsSection }) {
 
   return (
     <section className="bg-white py-16">
-      <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+      <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">
         <div>
           {section.eyebrow && (
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b24940]">{section.eyebrow}</span>

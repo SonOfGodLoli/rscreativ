@@ -23,6 +23,7 @@ import {
   User, 
   Tag,
   Filter,
+  Film,
   ArrowRight,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -39,6 +40,7 @@ import Button from '@/components/ui/Button';
 import PageTransition from '@/components/ui/PageTransition';
 import CmsSections from '@/components/cms/CmsSections';
 import Seo from '@/components/Seo';
+import VideoEmbed from '@/components/ui/VideoEmbed';
 import { getPortfolio } from '@/services/api';
 
 /**
@@ -53,11 +55,27 @@ const categories = [
 ];
 
 /**
+ * Interfaz para los items del portafolio.
+ * Define la estructura de cada proyecto.
+ */
+interface PortfolioItemData {
+  id: number | string;
+  title: string;
+  description: string;
+  category: string;
+  client: string;
+  image: string;
+  videos?: string[];
+  featured: boolean;
+  color: string;
+}
+
+/**
  * Datos del portafolio con proyectos de ejemplo.
  * Cada proyecto tiene título, descripción, categoría, cliente,
  * URL de imagen (placeholder) y si es destacado.
  */
-const portfolioItems = [
+const portfolioItems: PortfolioItemData[] = [
   {
     id: 1,
     title: 'Identidad Visual - Café Aroma',
@@ -141,21 +159,6 @@ const portfolioItems = [
 ];
 
 /**
- * Interfaz para los items del portafolio.
- * Define la estructura de cada proyecto.
- */
-interface PortfolioItemData {
-  id: number | string;
-  title: string;
-  description: string;
-  category: string;
-  client: string;
-  image: string;
-  featured: boolean;
-  color: string;
-}
-
-/**
  * Componente principal de la página de Portafolio.
  */
 export default function Portfolio() {
@@ -193,6 +196,7 @@ export default function Portfolio() {
             category: item.category,
             client: item.client_name,
             image: item.images[0] ?? '',
+            videos: item.videos ?? [],
             featured: item.featured,
             color: categoryColors[item.category] ?? 'bg-accent/20',
           }))
@@ -248,7 +252,7 @@ export default function Portfolio() {
       />
       {/* ==================== HEADER DE LA PÁGINA ==================== */}
       <section className="pt-32 pb-16 bg-gradient-to-b from-accent to-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <motion.div
             className="text-center"
             initial={{ opacity: 0, y: 20 }}
@@ -277,7 +281,7 @@ export default function Portfolio() {
 
       {/* ==================== FILTROS DE CATEGORÍA ==================== */}
       <section className="py-8 bg-white sticky top-20 z-40 border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap gap-3 justify-center">
             {categories.map((category) => {
               const isActive = activeCategory === category.id;
@@ -308,7 +312,7 @@ export default function Portfolio() {
 
       {/* ==================== GRID DE PORTAFOLIO ==================== */}
       <section className="py-16 bg-white min-h-[60vh]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           
           {/* Contador de proyectos */}
           <motion.p
@@ -347,12 +351,16 @@ export default function Portfolio() {
                   >
                     {/* Imagen del proyecto */}
                     <div className="relative overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-110"
-                        loading="lazy"
-                      />
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-110"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="aspect-video w-full bg-gradient-to-br from-dark to-mid" />
+                      )}
                       
                       {/* Overlay con información al hacer hover */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
@@ -382,6 +390,14 @@ export default function Portfolio() {
                           </span>
                         </div>
                       </div>
+
+                      {/* Indicador de video */}
+                      {(item.videos?.length ?? 0) > 0 && (
+                        <span className="absolute top-4 left-4 z-10 inline-flex items-center gap-1 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                          <Film className="w-3.5 h-3.5" />
+                          Video
+                        </span>
+                      )}
                     </div>
                     
                     {/* Badge de destacado */}
@@ -430,15 +446,17 @@ export default function Portfolio() {
               </button>
               
               {/* Imagen del proyecto */}
-              <div className="relative h-64 sm:h-80 overflow-hidden rounded-t-2xl">
-                <img
-                  src={selectedItem.image}
-                  alt={selectedItem.title}
-                  className="w-full h-full object-cover"
-                />
-                {/* Gradiente sobre la imagen */}
-                <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent" />
-              </div>
+              {selectedItem.image && (
+                <div className="relative h-64 sm:h-80 overflow-hidden rounded-t-2xl">
+                  <img
+                    src={selectedItem.image}
+                    alt={selectedItem.title}
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Gradiente sobre la imagen */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent" />
+                </div>
+              )}
               
               {/* Información del proyecto */}
               <div className="p-6 sm:p-8">
@@ -463,6 +481,24 @@ export default function Portfolio() {
                 <p className="text-text-secondary leading-relaxed mb-8">
                   {selectedItem.description}
                 </p>
+
+                {/* Videos del proyecto */}
+                {(selectedItem.videos?.length ?? 0) > 0 && (
+                  <div className="mb-8 space-y-4">
+                    <h3 className="flex items-center gap-2 font-heading font-semibold text-text">
+                      <Film className="w-5 h-5 text-accent" />
+                      Video del proyecto
+                    </h3>
+                    {selectedItem.videos!.map((url, index) => (
+                      <VideoEmbed
+                        key={`${url}-${index}`}
+                        url={url}
+                        title={`${selectedItem.title} - Video ${index + 1}`}
+                        poster={selectedItem.image || undefined}
+                      />
+                    ))}
+                  </div>
+                )}
                 
                 {/* Acciones */}
                 <div className="flex flex-wrap gap-4">
@@ -484,7 +520,7 @@ export default function Portfolio() {
 
       {/* ==================== CTA SECTION ==================== */}
       <section className="py-16 bg-mid">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}

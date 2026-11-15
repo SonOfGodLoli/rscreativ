@@ -15,12 +15,14 @@ const FIELDS: CrudField[] = [
   { key: 'featured', label: 'Destacado', type: 'checkbox' },
   { key: 'description', label: 'Descripción', type: 'textarea', required: true },
   { key: 'images', label: 'Imágenes del trabajo', type: 'images' },
+  { key: 'videos', label: 'Videos del trabajo', type: 'videos' },
 ];
 
 const EMPTY = {
   title: '',
   description: '',
   images: [] as string[],
+  videos: [] as string[],
   category: 'impresion',
   client_name: '',
   featured: false,
@@ -32,7 +34,7 @@ export default function PortfolioAdmin() {
   return (
     <CrudManager
       title="Portafolio"
-      description="Trabajos realizados. Cada trabajo puede tener varias imágenes."
+      description="Trabajos realizados. Cada trabajo puede tener imágenes y videos."
       fields={FIELDS}
       empty={EMPTY}
       items={data ?? []}

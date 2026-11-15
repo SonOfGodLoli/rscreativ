@@ -38,7 +38,7 @@ export default function MultiImageUploader({
 
     listMedia()
       .then((response) => {
-        if (active) setMedia(response.data);
+        if (active) setMedia(response.data.filter((item) => item.mimeType.startsWith('image/')));
       })
       .catch(() => {
         if (active) setMediaError('No se pudieron cargar las imágenes subidas');

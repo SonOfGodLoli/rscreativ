@@ -89,6 +89,7 @@ export interface PortfolioItem {
   title: string;
   description: string;
   images: string[];
+  videos: string[];
   category: string;
   client_name: string;
   featured: boolean;

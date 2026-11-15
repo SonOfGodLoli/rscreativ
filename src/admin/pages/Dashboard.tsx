@@ -77,6 +77,8 @@ export default function Dashboard() {
   const totalSections = (pages.data ?? []).reduce((total, page) => total + (page._count?.sections ?? 0), 0);
   const products = (services.data ?? []).reduce((total, service) => total + (service.subsections?.length ?? 0), 0);
   const featuredProjects = (portfolio.data ?? []).filter((item) => item.featured).length;
+  const mediaFiles = media.data ?? [];
+  const imageFiles = mediaFiles.filter((item) => item.mimeType.startsWith('image/'));
   const activeUsers = (users.data ?? []).filter((account) => account.active).length;
 
   const firstName = user?.name?.split(' ')[0] ?? 'equipo';
@@ -86,7 +88,7 @@ export default function Dashboard() {
     { label: 'Páginas', value: pages.data?.length ?? 0, hint: `${publishedPages} publicadas`, icon: FileText, to: '/admin/paginas' },
     { label: 'Servicios', value: services.data?.length ?? 0, hint: `${products} productos`, icon: Package, to: '/admin/servicios' },
     { label: 'Portafolio', value: portfolio.data?.length ?? 0, hint: `${featuredProjects} destacados`, icon: Images, to: '/admin/portafolio' },
-    { label: 'Imágenes', value: media.data?.length ?? 0, hint: 'Biblioteca multimedia', icon: ImageIcon, to: '/admin/imagenes' },
+    { label: 'Archivos', value: mediaFiles.length, hint: 'Biblioteca multimedia', icon: ImageIcon, to: '/admin/imagenes' },
     { label: 'Mensajes', value: unread, hint: unread > 0 ? 'Sin leer' : 'Todo al día', icon: MessageSquare, to: '/admin/mensajes' },
     { label: 'Equipo', value: team.data?.length ?? 0, hint: `${clients.data?.length ?? 0} clientes`, icon: Users, to: '/admin/equipo' },
   ];
@@ -95,7 +97,7 @@ export default function Dashboard() {
     { to: '/admin/paginas', label: 'Crear una página', description: 'Añade páginas y secciones nuevas.', icon: FileText },
     { to: '/admin/servicios', label: 'Publicar un servicio', description: 'Gestiona productos y precios.', icon: Package },
     { to: '/admin/portafolio', label: 'Subir un trabajo', description: 'Muestra tus últimos proyectos.', icon: Images },
-    { to: '/admin/imagenes', label: 'Abrir biblioteca', description: 'Sube y reutiliza imágenes.', icon: Upload },
+    { to: '/admin/imagenes', label: 'Abrir biblioteca', description: 'Sube y reutiliza imágenes y videos.', icon: Upload },
     { to: '/admin/mensajes', label: 'Revisar mensajes', description: 'Responde a tus clientes.', icon: MessageSquare },
     { to: '/admin/configuracion', label: 'Datos del sitio', description: 'Contacto, horarios y redes.', icon: Settings },
   ];
@@ -129,7 +131,7 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/admin/imagenes">
               <Button>
-                <Upload className="h-4 w-4" /> Subir imágenes
+                <Upload className="h-4 w-4" /> Subir archivos
               </Button>
             </Link>
             <Link to="/" target="_blank">
@@ -246,9 +248,9 @@ export default function Dashboard() {
             </Link>
           </div>
 
-          {(media.data ?? []).length > 0 ? (
+          {(imageFiles).length > 0 ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              {(media.data ?? []).slice(0, 6).map((item) => (
+              {imageFiles.slice(0, 6).map((item) => (
                 <div key={item.id} className="min-w-0 overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
                   <img
                     src={mediaUrl(item.id)}

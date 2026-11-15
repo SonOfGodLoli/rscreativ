@@ -96,8 +96,9 @@ export default function Home() {
             alt="RS Creativ" 
             className="w-full h-full object-cover object-left"
           />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-white via-white/85 to-transparent" />
           <div className="absolute inset-0 flex items-center justify-end">
-            <div className="pr-16 xl:pr-24 2xl:pr-32">
+            <div className="pr-20 xl:pr-28 2xl:pr-36">
               <div className="text-left">
                 <motion.h1
                   className="text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-heading font-bold text-text mb-2 leading-tight"
@@ -140,8 +141,9 @@ export default function Home() {
             alt="RS Creativ" 
             className="w-full h-full object-cover object-left"
           />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-2/3 bg-gradient-to-l from-white via-white/85 to-transparent" />
           <div className="absolute inset-0 flex items-center justify-end">
-            <div className="pr-10 md:pr-16">
+            <div className="pr-12 md:pr-20">
               <div className="text-left">
                 <motion.h1
                   className="text-3xl md:text-4xl font-heading font-bold text-text mb-2 leading-tight"
@@ -183,8 +185,8 @@ export default function Home() {
             alt="RS Creativ" 
             className="w-full h-full object-cover object-top"
           />
-          <div className="absolute inset-0 flex items-start justify-center pt-20">
-            <div className="text-center px-6">
+          <div className="absolute inset-0 flex items-start justify-center px-6 pb-10 pt-32">
+            <div className="text-center">
               <motion.h1
                 className="text-2xl sm:text-3xl font-heading font-bold text-text mb-1 leading-tight"
                 initial={{ opacity: 0, y: 30 }}
@@ -224,8 +226,8 @@ export default function Home() {
             alt="RS Creativ" 
             className="w-full h-full object-cover object-top"
           />
-          <div className="absolute inset-0 flex items-start justify-center pt-16">
-            <div className="text-center px-4">
+          <div className="absolute inset-0 flex items-start justify-center px-5 pb-10 pt-28">
+            <div className="text-center">
               <motion.h1
                 className="text-xl sm:text-2xl font-heading font-bold text-text mb-1 leading-tight"
                 initial={{ opacity: 0, y: 30 }}
@@ -261,7 +263,7 @@ export default function Home() {
 
       {/* ==================== ABOUT - ¿QUIÉNES SOMOS? ==================== */}
       <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <motion.div
             className="max-w-3xl mx-auto text-center"
             initial={{ opacity: 0, y: 30 }}
@@ -314,7 +316,7 @@ export default function Home() {
 
       {/* ==================== MISIÓN Y VISIÓN ==================== */}
       <section className="py-20 bg-bg-gray">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <motion.div
             className="text-center mb-12"
             initial={{ opacity: 0, y: 30 }}
@@ -376,7 +378,7 @@ export default function Home() {
 
       {/* ==================== SERVICES ==================== */}
       <section className="py-20 bg-bg-gray">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <SectionTitle 
             title="¿QUE SERVICIOS OFRECEMOS?" 
             subtitle="Ofrecemos soluciones completas de diseño e impresión para hacer realidad tus proyectos."
@@ -434,7 +436,7 @@ export default function Home() {
 
       {/* ==================== TEAM ==================== */}
       <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <SectionTitle 
             title="EL EQUIPO" 
             subtitle="Conoce a las personas detrás de RS Creativ."
@@ -478,7 +480,7 @@ export default function Home() {
 
       {/* ==================== CLIENTS ==================== */}
       <section className="py-20 bg-bg-gray overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <SectionTitle 
             title="Ellos Confiaron en Nosotros" 
             subtitle="Marcas y personas que eligieron RS Creativ para sus proyectos."
@@ -544,7 +546,7 @@ export default function Home() {
         <div className="absolute top-0 left-1/4 w-64 h-64 bg-accent/5 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-accent/5 rounded-full blur-3xl" />
         
-        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
+        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}

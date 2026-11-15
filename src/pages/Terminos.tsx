@@ -118,7 +118,7 @@ export default function Terminos() {
         description="Condiciones de cotización, pago, diseño, aprobación y entrega de los trabajos de RS Creativ."
       />
       <section className="pt-32 pb-16 bg-gradient-to-b from-accent to-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <motion.div
             className="text-center"
             initial={{ opacity: 0, y: 20 }}
@@ -139,7 +139,7 @@ export default function Terminos() {
       </section>
 
       <section className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 lg:px-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

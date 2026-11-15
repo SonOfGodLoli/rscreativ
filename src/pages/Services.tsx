@@ -199,7 +199,7 @@ export default function Services() {
         description="Impresión, diseño gráfico, celebraciones y productos personalizados. Conoce todos los servicios de RS Creativ en Perú."
       />
       <section className="pt-32 pb-16 bg-gradient-to-b from-accent to-dark">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <motion.div
             className="text-center"
             initial={{ opacity: 0, y: 20 }}
@@ -222,7 +222,7 @@ export default function Services() {
       </section>
 
       <section className="py-8 bg-white sticky top-20 z-40 border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap gap-3 justify-center">
             {categories.map((category) => {
               const isActive = activeCategory === category.id;
@@ -253,7 +253,7 @@ export default function Services() {
       </section>
 
       <section className="py-16 bg-white min-h-[60vh]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
           <AnimatePresence mode="wait">
             {activeCategory === 'all' ? (
               <motion.div
@@ -422,7 +422,7 @@ export default function Services() {
       </section>
 
       <section className="py-16 bg-mid">
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}

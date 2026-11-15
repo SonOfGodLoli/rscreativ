@@ -42,7 +42,7 @@ export default function CmsPage() {
 
   if (!page) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 pt-20 text-center">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 pt-20 text-center sm:px-8">
         <h1 className="text-3xl font-bold text-gray-900">Página no encontrada</h1>
         <p className="mt-2 text-gray-600">El contenido que buscas no existe o no está publicado.</p>
       </div>
@@ -56,7 +56,7 @@ export default function CmsPage() {
         description={page.description || 'Contenido de RS Creativ.'}
       />
       <section className="bg-[#040a33] pb-12 pt-32">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h1 className="text-4xl font-bold text-white md:text-5xl">{page.title}</h1>
           {page.description && <p className="mt-3 text-white/70">{page.description}</p>}
         </div>
