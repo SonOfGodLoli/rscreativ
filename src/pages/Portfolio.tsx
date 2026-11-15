@@ -24,6 +24,7 @@ import {
   Tag,
   Filter,
   Film,
+  Info,
   ArrowRight,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -65,6 +66,7 @@ interface PortfolioItemData {
   category: string;
   client: string;
   image: string;
+  images?: string[];
   videos?: string[];
   featured: boolean;
   color: string;
@@ -171,6 +173,12 @@ export default function Portfolio() {
   /** Item seleccionado para el lightbox/modal */
   const [selectedItem, setSelectedItem] = useState<PortfolioItemData | null>(null);
 
+  /** Imagen visible en el modal */
+  const [activeImage, setActiveImage] = useState(0);
+
+  /** Indica si se muestra la información ampliada del proyecto */
+  const [showDetails, setShowDetails] = useState(false);
+
   useEffect(() => {
     let alive = true;
 
@@ -196,6 +204,7 @@ export default function Portfolio() {
             category: item.category,
             client: item.client_name,
             image: item.images[0] ?? '',
+            images: item.images,
             videos: item.videos ?? [],
             featured: item.featured,
             color: categoryColors[item.category] ?? 'bg-accent/20',
@@ -225,6 +234,8 @@ export default function Portfolio() {
    */
   const openModal = (item: PortfolioItemData) => {
     setSelectedItem(item);
+    setActiveImage(0);
+    setShowDetails(false);
     // Bloquear scroll del body cuando el modal está abierto
     document.body.style.overflow = 'hidden';
   };
@@ -234,6 +245,7 @@ export default function Portfolio() {
    */
   const closeModal = () => {
     setSelectedItem(null);
+    setShowDetails(false);
     document.body.style.overflow = 'unset';
   };
 
@@ -243,6 +255,17 @@ export default function Portfolio() {
   const getCategoryName = (categoryId: string) => {
     return categories.find(c => c.id === categoryId)?.name || categoryId;
   };
+
+  /** Imágenes disponibles del proyecto seleccionado. */
+  const modalImages = selectedItem
+    ? selectedItem.images?.length
+      ? selectedItem.images
+      : selectedItem.image
+        ? [selectedItem.image]
+        : []
+    : [];
+
+  const currentImage = modalImages[activeImage] ?? modalImages[0] ?? '';
 
   return (
     <PageTransition>
@@ -431,7 +454,7 @@ export default function Portfolio() {
             
             {/* Contenido del modal */}
             <motion.div
-              className="relative z-10 bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-border"
+              className="relative z-10 bg-white rounded-2xl max-w-5xl w-full max-h-[94vh] overflow-y-auto border border-border"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -440,70 +463,72 @@ export default function Portfolio() {
               {/* Botón cerrar */}
               <button
                 onClick={closeModal}
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-bg-gray flex items-center justify-center text-text hover:bg-accent/10 transition-colors cursor-pointer"
+                aria-label="Cerrar"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/95 shadow-lg flex items-center justify-center text-dark hover:bg-accent/10 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
-              
-              {/* Imagen del proyecto */}
-              {selectedItem.image && (
-                <div className="relative h-64 sm:h-80 overflow-hidden rounded-t-2xl">
-                  <img
-                    src={selectedItem.image}
-                    alt={selectedItem.title}
-                    className="w-full h-full object-cover"
-                  />
-                  {/* Gradiente sobre la imagen */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-white to-transparent" />
+
+              {/* Vista ampliada de la imagen principal */}
+              {currentImage && (
+                <div className="rounded-t-2xl bg-[#0b0b14] p-3 sm:p-6">
+                  <div className="flex items-center justify-center">
+                    <img
+                      src={currentImage}
+                      alt={selectedItem.title}
+                      className="max-h-[55vh] sm:max-h-[62vh] w-auto max-w-full object-contain"
+                    />
+                  </div>
+
+                  {modalImages.length > 1 && (
+                    <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                      {modalImages.map((url, index) => (
+                        <button
+                          key={`${url}-${index}`}
+                          type="button"
+                          onClick={() => setActiveImage(index)}
+                          aria-label={`Ver imagen ${index + 1}`}
+                          className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                            index === activeImage
+                              ? 'border-accent ring-2 ring-accent/30'
+                              : 'border-white/20 opacity-70 hover:opacity-100'
+                          }`}
+                        >
+                          <img src={url} alt={`Imagen ${index + 1}`} className="h-full w-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
-              
+
               {/* Información del proyecto */}
-              <div className="p-6 sm:p-8">
+              <div className="p-6 pr-16 sm:p-8 sm:pr-20">
                 {/* Categoría */}
                 <span className="inline-flex items-center gap-1 text-accent text-sm font-medium mb-3">
                   <Tag className="w-4 h-4" />
                   {getCategoryName(selectedItem.category)}
                 </span>
-                
+
                 {/* Título */}
                 <h2 className="text-2xl md:text-3xl font-heading font-bold text-text mb-4">
                   {selectedItem.title}
                 </h2>
-                
+
                 {/* Cliente */}
                 <div className="flex items-center gap-2 text-text-secondary mb-6">
                   <User className="w-4 h-4 text-accent" />
                   <span>Cliente: <span className="text-text">{selectedItem.client}</span></span>
                 </div>
-                
-                {/* Descripción */}
-                <p className="text-text-secondary leading-relaxed mb-8">
-                  {selectedItem.description}
-                </p>
 
-                {/* Videos del proyecto */}
-                {(selectedItem.videos?.length ?? 0) > 0 && (
-                  <div className="mb-8 space-y-4">
-                    <h3 className="flex items-center gap-2 font-heading font-semibold text-text">
-                      <Film className="w-5 h-5 text-accent" />
-                      Video del proyecto
-                    </h3>
-                    {selectedItem.videos!.map((url, index) => (
-                      <VideoEmbed
-                        key={`${url}-${index}`}
-                        url={url}
-                        title={`${selectedItem.title} - Video ${index + 1}`}
-                        poster={selectedItem.image || undefined}
-                      />
-                    ))}
-                  </div>
-                )}
-                
                 {/* Acciones */}
-                <div className="flex flex-wrap gap-4">
+                <div className="flex flex-wrap gap-3">
+                  <Button variant="primary" size="md" onClick={() => setShowDetails((value) => !value)}>
+                    <Info className="mr-2 w-4 h-4" />
+                    {showDetails ? 'Ocultar detalles' : 'Ver detalles'}
+                  </Button>
                   <Link to="/contacto" onClick={closeModal}>
-                    <Button variant="primary" size="md">
+                    <Button variant="secondary" size="md">
                       Proyecto Similar
                       <ArrowRight className="ml-2 w-4 h-4" />
                     </Button>
@@ -512,6 +537,73 @@ export default function Portfolio() {
                     Cerrar
                   </Button>
                 </div>
+
+                {/* Detalles ampliados */}
+                <AnimatePresence initial={false}>
+                  {showDetails && (
+                    <motion.div
+                      key="details"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.25 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-6 border-t border-border pt-6">
+                        <h3 className="font-heading font-semibold text-text mb-2">Descripción del proyecto</h3>
+                        <p className="text-text-secondary leading-relaxed">
+                          {selectedItem.description}
+                        </p>
+
+                        {modalImages.length > 1 && (
+                          <div className="mt-6">
+                            <h3 className="font-heading font-semibold text-text mb-3">
+                              Galería completa ({modalImages.length} imágenes)
+                            </h3>
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                              {modalImages.map((url, index) => (
+                                <button
+                                  key={`gallery-${url}-${index}`}
+                                  type="button"
+                                  onClick={() => setActiveImage(index)}
+                                  className={`overflow-hidden rounded-xl border-2 transition ${
+                                    index === activeImage
+                                      ? 'border-accent ring-2 ring-accent/30'
+                                      : 'border-border hover:border-accent/40'
+                                  }`}
+                                >
+                                  <img
+                                    src={url}
+                                    alt={`${selectedItem.title} - Imagen ${index + 1}`}
+                                    loading="lazy"
+                                    className="h-32 w-full object-cover"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {(selectedItem.videos?.length ?? 0) > 0 && (
+                          <div className="mt-6 space-y-4">
+                            <h3 className="flex items-center gap-2 font-heading font-semibold text-text">
+                              <Film className="w-5 h-5 text-accent" />
+                              Video del proyecto
+                            </h3>
+                            {selectedItem.videos!.map((url, index) => (
+                              <VideoEmbed
+                                key={`${url}-${index}`}
+                                url={url}
+                                title={`${selectedItem.title} - Video ${index + 1}`}
+                                poster={currentImage || undefined}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.div>
           </motion.div>

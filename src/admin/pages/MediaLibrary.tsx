@@ -5,7 +5,7 @@ import { deleteMedia, listMedia, mediaUrl, uploadMedia } from '../api';
 import { useAsyncData } from '../useAsyncData';
 import { Alert, Button, PageHeader, Panel } from '../components/ui';
 
-const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 20 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 
 export default function MediaLibrary() {
@@ -27,7 +27,7 @@ export default function MediaLibrary() {
         const limit = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
 
         if (file.size > limit) {
-          throw new Error(`${file.name} supera el máximo de ${isVideo ? '50' : '8'} MB`);
+          throw new Error(`${file.name} supera el máximo de ${isVideo ? '50' : '20'} MB`);
         }
 
         await uploadMedia(file);

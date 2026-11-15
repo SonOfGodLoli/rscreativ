@@ -13,6 +13,7 @@ import type { Page, Section, SectionItem } from '../api';
 import { useAsyncData } from '../useAsyncData';
 import { Alert, Badge, Button, Field, Input, PageHeader, Panel, Select, Textarea } from '../components/ui';
 import ImageUploader from '../components/ImageUploader';
+import MultiImageUploader from '../components/MultiImageUploader';
 
 const KINDS: { value: Section['kind']; label: string }[] = [
   { value: 'text', label: 'Texto' },
@@ -65,11 +66,13 @@ function ItemsEditor({ items, onChange }: { items: SectionItem[]; onChange: (ite
               value={item.title}
               onChange={(event) => update(index, { title: event.target.value })}
             />
-            <Input
-              placeholder="URL de imagen"
-              value={item.image}
-              onChange={(event) => update(index, { image: event.target.value })}
-            />
+            <div className="sm:col-span-2">
+              <ImageUploader
+                label="Imagen de la tarjeta"
+                value={item.image}
+                onChange={(value) => update(index, { image: value })}
+              />
+            </div>
             <div className="sm:col-span-2">
               <Textarea
                 placeholder="Descripción"
@@ -187,20 +190,11 @@ function SectionCard({
 
       <ImageUploader label="Imagen principal" value={form.image} onChange={(value) => set('image', value)} />
 
-      <Field label="Galería (una URL por línea)">
-        <Textarea
-          value={form.images.join('\n')}
-          onChange={(event) =>
-            set(
-              'images',
-              event.target.value
-                .split('\n')
-                .map((line) => line.trim())
-                .filter(Boolean)
-            )
-          }
-        />
-      </Field>
+      <MultiImageUploader
+        label="Galería de imágenes"
+        value={form.images}
+        onChange={(urls) => set('images', urls)}
+      />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Texto del botón">

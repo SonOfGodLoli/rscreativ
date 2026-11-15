@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios';
 import { uploadMedia } from '../api';
 import { Alert, Button, Field, Input } from './ui';
 
-const MAX_FILE_SIZE = 8 * 1024 * 1024;
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 interface ImageUploaderProps {
   value: string;
@@ -21,7 +21,7 @@ export default function ImageUploader({ value, onChange, label = 'Imagen' }: Ima
     if (!file) return;
 
     if (file.size > MAX_FILE_SIZE) {
-      setError('La imagen supera el máximo de 8 MB');
+      setError('La imagen supera el máximo de 20 MB');
       return;
     }
 
@@ -36,7 +36,7 @@ export default function ImageUploader({ value, onChange, label = 'Imagen' }: Ima
         ? (caught.response?.data as { error?: string } | undefined)?.error
         : undefined;
 
-      setError(serverMessage ?? 'No se pudo subir la imagen (máx. 8 MB, JPG/PNG/WEBP/GIF/AVIF)');
+      setError(serverMessage ?? 'No se pudo subir la imagen (máx. 20 MB, JPG/PNG/WEBP/GIF/AVIF)');
     } finally {
       setUploading(false);
 

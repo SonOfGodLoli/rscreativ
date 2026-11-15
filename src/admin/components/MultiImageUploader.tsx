@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ImagePlus, Images, Plus, Trash2, Upload } from 'lucide-react';
+import { Check, ImagePlus, Images, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { listMedia, mediaUrl, uploadMedia } from '../api';
 import type { MediaItem } from '../api';
 import { Alert, Button, Field, Input } from './ui';
@@ -11,6 +11,7 @@ interface MultiImageUploaderProps {
 }
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 export default function MultiImageUploader({
   value,
@@ -67,6 +68,11 @@ export default function MultiImageUploader({
     onChange(images.filter((item) => item !== url));
   }
 
+  function setAsPrincipal(url: string) {
+    if (images[0] === url) return;
+    onChange([url, ...images.filter((item) => item !== url)]);
+  }
+
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
 
@@ -74,8 +80,14 @@ export default function MultiImageUploader({
     setError('');
     const uploaded: string[] = [];
     let failed = 0;
+    let oversize = 0;
 
     for (const file of Array.from(files).slice(0, 10)) {
+      if (file.size > MAX_FILE_SIZE) {
+        oversize += 1;
+        continue;
+      }
+
       try {
         const response = await uploadMedia(file);
         uploaded.push(response.data.url);
@@ -86,14 +98,14 @@ export default function MultiImageUploader({
 
     addUrls(uploaded);
 
-    if (uploaded.length > 0 && failed === 0) {
-      setError('');
-    } else if (failed > 0) {
-      setError(
-        uploaded.length > 0
-          ? `${uploaded.length} imagen(es) subidas, ${failed} fallaron (máx. 8 MB, JPG/PNG/WEBP/GIF/AVIF)`
-          : 'No se pudo subir la imagen (máx. 8 MB, JPG/PNG/WEBP/GIF/AVIF)'
-      );
+    if (oversize > 0 || failed > 0) {
+      const parts = [
+        uploaded.length > 0 ? `${uploaded.length} imagen(es) subidas` : '',
+        oversize > 0 ? `${oversize} superan el máximo de 20 MB` : '',
+        failed > 0 ? `${failed} fallaron` : '',
+      ].filter(Boolean);
+
+      setError(`${parts.join(', ')}. Formatos: JPG/PNG/WEBP/GIF/AVIF`);
     }
 
     setUploading(false);
@@ -204,23 +216,43 @@ export default function MultiImageUploader({
       )}
 
       {images.length > 0 ? (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-          {images.map((url, index) => (
-            <div key={`${url}-${index}`} className="group relative overflow-hidden rounded-lg border border-gray-200">
-              <img src={url} alt={`Imagen ${index + 1}`} className="h-28 w-full bg-gray-100 object-cover" />
-              <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-xs font-semibold text-white">
-                {index + 1}
-              </span>
-              <button
-                type="button"
-                onClick={() => removeUrl(url)}
-                title="Quitar imagen"
-                className="absolute right-1 top-1 rounded bg-red-600 p-1 text-white opacity-90 transition hover:bg-red-700"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          ))}
+        <div className="space-y-2">
+          <p className="text-xs text-gray-500">
+            La primera imagen es la <strong>principal</strong> y se muestra en la tarjeta del proyecto.
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+            {images.map((url, index) => (
+              <div key={`${url}-${index}`} className="group relative overflow-hidden rounded-lg border border-gray-200">
+                <img src={url} alt={`Imagen ${index + 1}`} className="h-28 w-full bg-gray-100 object-cover" />
+                <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-xs font-semibold text-white">
+                  {index + 1}
+                </span>
+                {index === 0 && (
+                  <span className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded bg-[#9a171c] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <Star className="h-3 w-3" /> Principal
+                  </span>
+                )}
+                {index > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setAsPrincipal(url)}
+                    title="Usar como imagen principal"
+                    className="absolute bottom-1 left-1 rounded bg-black/60 p-1 text-white opacity-90 transition hover:bg-[#9a171c]"
+                  >
+                    <Star className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removeUrl(url)}
+                  title="Quitar imagen"
+                  className="absolute right-1 top-1 rounded bg-red-600 p-1 text-white opacity-90 transition hover:bg-red-700"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <p className="text-xs text-gray-500">Sin imágenes. Sube archivos o elige las que ya están en la biblioteca.</p>
